@@ -21,7 +21,7 @@ extern void* (syscall_dispatcher_start)(void);
 extern void* (syscall_dispatcher_end)(void);
 extern long enter_syscall(int64_t, int64_t, int64_t, int64_t, int64_t, int64_t, int64_t);
 
-static char block = SYSCALL_DISPATCH_FILTER_BLOCK;
+static volatile char block = SYSCALL_DISPATCH_FILTER_BLOCK;
 
 __attribute__((used, noinline))
 void ___asm_impl(void) {
@@ -61,8 +61,8 @@ inline static long emulate_syscall(siginfo_t* info, void* context) {
     long a5 = (long)regs[REG_R9];
 
     block = SYSCALL_DISPATCH_FILTER_ALLOW;
+    fprintf(stdout, "Emulating syscall %ld\n", nr);
     // Safe to pass extra parameters - the kernel ignores them if not needed
-    errno = 0;
     long ret = enter_syscall(nr, a0, a1, a2, a3, a4, a5);
     block = SYSCALL_DISPATCH_FILTER_BLOCK;
     regs[REG_RAX] = ret;
@@ -81,10 +81,7 @@ inline static void terminate(SYSCALL_NR offender) {
 
 static void sigsys_handler(int sig, siginfo_t* info, void* context) {
     UNUSED(sig);
-    block = SYSCALL_DISPATCH_FILTER_ALLOW;
-    dprintf(2, "[asgard] nr=%ld block=%d @%p\n",
-            (long)info->si_syscall, block, &block);
-    block = SYSCALL_DISPATCH_FILTER_BLOCK;
+
     SYSCALL_NR nr = (SYSCALL_NR)info->si_syscall;
     if (sandbox_filter_syscall(nr)) {
         emulate_syscall(info, context);
@@ -100,7 +97,7 @@ static void sigsys_handler(int sig, siginfo_t* info, void* context) {
       		"syscall_dispatcher_end: \n\t"
       		:
       		:
-      		: "rsp", "rax", "cc"
+      		: "rsp", "rax", "cc", "memory"
         );
         __builtin_unreachable();
     } else {
