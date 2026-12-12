@@ -5,7 +5,6 @@
 #include <sys/syscall.h>
 #include <sys/ucontext.h>
 #include <ucontext.h>
-#include <errno.h>
 #include <stdlib.h>
 
 #ifndef SYS_USER_DISPATCH
@@ -109,7 +108,7 @@ static void sigsys_handler(int sig, siginfo_t* info, void* context) {
 __attribute__((constructor))
 static void sandbox_arm() {
     // Load polocy file
-    const char* policy_path = getenv("SANDBOX_POLICY");
+    const char* policy_path = getenv("ASGARD_POLICY_FILE");
     if (policy_path == NULL) {
         policy_path = DEFAULT_POLICY_FILE;
     }
