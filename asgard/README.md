@@ -26,15 +26,19 @@ You can tell *asgard* to look for a particular name of the policy file by settin
 setenv ASGARD_POLICY_FILE <specific-policy-file-name>
 ```
 
-The policy file follows a `csv` format. System calls are identified by their id (the value placed in the `%rax` register). For example, to allow your application to (only) use the `read`(0), `write`(1), `open`(2), and `close`(3) system calls, your policy file would contain the following.
+The policy file is expected to contain one syscall number per line. System calls are identified by their id (the value placed in the `%rax` register). For example, to allow your application to (only) use the `read`(0), `write`(1), `open`(2), and `close`(3) system calls, your policy file would contain the following.
 
-> You may or may not place a comma after the last syscall id at the end of the file.
+> You may or may not place a newline after the last syscall id at the end of the file.
 
 ```
-0,1,2,3
+0
+1
+2
+3
+
 ```
 
-> You can use `NAME OF OUR POLICY FILE GENERATOR` to generate policy files in a csv format.
+> You can use `NAME OF OUR POLICY FILE GENERATOR` to generate policy files in the correct format.
 
 ## Example
 
