@@ -60,7 +60,6 @@ inline static long emulate_syscall(siginfo_t* info, void* context) {
     long a5 = (long)regs[REG_R9];
 
     block = SYSCALL_DISPATCH_FILTER_ALLOW;
-    fprintf(stdout, "Emulating syscall %ld\n", nr);
     // Safe to pass extra parameters - the kernel ignores them if not needed
     long ret = enter_syscall(nr, a0, a1, a2, a3, a4, a5);
     block = SYSCALL_DISPATCH_FILTER_BLOCK;
