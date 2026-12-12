@@ -6,6 +6,8 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
+#define DELIM '\n'
+
 typedef struct policy {
     long* allowed_syscalls;
     size_t nallowed;
@@ -51,15 +53,13 @@ static inline void add_syscall(policy_t* policy, char* line) {
     }
 }
 
-/// Loads the policy file. Each syscall number must end with
-/// a comma delimeter.
+/// Loads the policy file.
 static int load_policy(FILE* policy_f, policy_t* policy) {
-    int delim = ',';
     char* line = NULL;
     size_t buffer_size = 0;
     ssize_t nread = 0;
 
-    while ((nread = getdelim(&line, &buffer_size, delim, policy_f)) != -1) {
+    while ((nread = getdelim(&line, &buffer_size, DELIM, policy_f)) != -1) {
         if (nread > 0) {
             add_syscall(policy, line);
         }
@@ -85,8 +85,7 @@ int sandbox_init(const char *policy_filename) {
         return -1;
     }
 
-    int delim = ',';
-    size_t delim_count = get_delim_count(policy_file, delim);
+    size_t delim_count = get_delim_count(policy_file, DELIM);
     if (policy_init(delim_count + 1) != 0) {
         fclose(policy_file);
         return -1;
