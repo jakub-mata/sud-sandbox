@@ -42,6 +42,15 @@ static size_t get_delim_count(FILE* policy_f, int delim) {
     return count;
 }
 
+static inline void add_syscall(policy_t* policy, char* line) {
+    char* end;
+    long nr = strtol(line, &end, 10);
+    if (end != line) {
+        policy->allowed_syscalls[policy->nallowed] = nr;
+        policy->nallowed += 1;
+    }
+}
+
 /// Loads the policy file. Each syscall number must end with
 /// a comma delimeter.
 static int load_policy(FILE* policy_f, policy_t* policy) {
@@ -52,16 +61,13 @@ static int load_policy(FILE* policy_f, policy_t* policy) {
 
     while ((nread = getdelim(&line, &buffer_size, delim, policy_f)) != -1) {
         if (nread > 0) {
-            //fwrite(line, nread, 1, stdout);  // Debug print
-            char* end;
-            long nr = strtol(line, &end, 10);
-            if (end != line) {
-                policy->allowed_syscalls[policy->nallowed] = nr;
-                policy->nallowed += 1;
-            }
+            add_syscall(policy, line);
         }
     }
-
+    // If the last value is not terminated with a delimeter
+    if (nread > 0) {
+        add_syscall(policy, line);
+    }
     free(line);
     return 0;
 }
